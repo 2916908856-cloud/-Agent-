@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "id": "case_001",
+      "expected_diagnosis": "社区获得性肺炎",
+      "expected_icd10": "J18.1",
+      "difficulty": 2,
+      "patient_description": "45岁男性，发热39.2℃持续3天，咳黄痰，右侧胸痛。既往2型糖尿病、高血压。当前用药：二甲双胍500mg每日两次、赖诺普利10mg每日一次。过敏史：青霉素（皮疹）。检查：白细胞15000/μL、CRP 85mg/L，胸片示右下肺浸润影。"
+    },
+    {
+      "id": "case_002",
+      "expected_diagnosis": "ST段抬高型心肌梗死",
+      "expected_icd10": "I21.0",
+      "difficulty": 3,
+      "patient_description": "62岁女性，突发胸骨后压榨性疼痛2小时，放射至左臂，伴大汗、恶心。心电图示V2-V4导联ST段抬高。肌钙蛋白升高。既往高脂血症、吸烟史。"
+    },
+    {
+      "id": "case_003",
+      "expected_diagnosis": "甲状腺功能减退（桥本甲状腺炎）",
+      "expected_icd10": "E03.9",
+      "difficulty": 2,
+      "patient_description": "28岁女性，疲乏、体重增加、怕冷、便秘6个月。TSH显著升高，游离T4降低。抗甲状腺过氧化物酶抗体阳性。"
+    },
+    {
+      "id": "case_004",
+      "expected_diagnosis": "急性失代偿性心力衰竭",
+      "expected_icd10": "I50.9",
+      "difficulty": 3,
+      "patient_description": "55岁男性，进行性活动后呼吸困难、端坐呼吸、双下肢水肿2周。既往高血压、陈旧性心肌梗死。BNP 1200 pg/mL。胸片示肺淤血、心影增大。"
+    },
+    {
+      "id": "case_005",
+      "expected_diagnosis": "急性阑尾炎",
+      "expected_icd10": "K35.80",
+      "difficulty": 2,
+      "patient_description": "35岁男性，脐周痛转移至右下腹12小时，伴厌食、恶心、低热。麦氏点压痛伴反跳痛。白细胞14000/μL。"
+    }
+  ]
+}

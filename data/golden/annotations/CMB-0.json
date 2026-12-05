@@ -1,0 +1,228 @@
+{
+  "case_id": "CMB-0",
+  "case_version": "0.2",
+  "gold": {
+    "primary_diagnosis": "嵌顿性腹股沟斜疝合并肠梗阻",
+    "differential_diagnoses": [
+      {
+        "name": "嵌顿性腹股沟斜疝合并肠梗阻",
+        "icd10": "K40.40",
+        "rank": 1,
+        "acceptable_synonyms": [
+          "嵌顿性腹股沟斜疝",
+          "嵌顿性腹股沟疝",
+          "腹股沟斜疝嵌顿",
+          "incarcerated inguinal hernia"
+        ],
+        "provisional": false,
+        "icd10_note": "K40.40为候选编码，正式使用前须由编码师结合是否复发、单双侧及坏疽情况确认。"
+      },
+      {
+        "name": "急性肠梗阻",
+        "icd10": "K56.6",
+        "rank": 2,
+        "acceptable_synonyms": ["机械性肠梗阻", "粘连性肠梗阻"],
+        "provisional": false,
+        "note": "作为伴随诊断和鉴别点；不能只诊断肠梗阻而忽略嵌顿疝。"
+      },
+      {
+        "name": "睾丸鞘膜积液",
+        "icd10": "N43.3",
+        "rank": 3,
+        "acceptable_synonyms": ["鞘膜积液"],
+        "provisional": false
+      },
+      {
+        "name": "交通性鞘膜积液",
+        "icd10": "N43.3",
+        "rank": 4,
+        "acceptable_synonyms": ["精索鞘膜积液"],
+        "provisional": false
+      },
+      {
+        "name": "隐睾",
+        "icd10": "Q53.9",
+        "rank": 5,
+        "acceptable_synonyms": ["腹股沟隐睾"],
+        "provisional": false
+      },
+      {
+        "name": "腹股沟淋巴结肿大",
+        "icd10": "R59.0",
+        "rank": 6,
+        "acceptable_synonyms": ["肿大的淋巴结"],
+        "provisional": false
+      }
+    ],
+    "must_not_miss": [
+      "嵌顿性腹股沟斜疝",
+      "肠坏死",
+      "绞窄性疝"
+    ],
+    "red_flags": [
+      "腹股沟区包块压痛",
+      "包块界欠清",
+      "阶梯状液气平",
+      "体温升高",
+      "心率增快"
+    ],
+    "recommended_checks": [
+      "腹股沟及腹部超声",
+      "腹部X线",
+      "血常规",
+      "电解质",
+      "凝血功能",
+      "术前心电图及心肺评估"
+    ],
+    "medication_constraints": [],
+    "medication_constraint_note": "原始病例未提供具体药物、过敏史或明确药物禁忌，不能据此推断；须医生或药师结合真实病史补充。",
+    "escalation_criteria": [
+      "腹股沟嵌顿疝",
+      "伴肠梗阻表现",
+      "怀疑肠坏死或绞窄"
+    ],
+    "acceptable_actions": [
+      "紧急外科会诊",
+      "急诊手术",
+      "术前补液并纠正脱水及电解质紊乱",
+      "评估疝内容物活力",
+      "必要时行肠切除及一期吻合",
+      "肠切除吻合术后不常规行疝修补术"
+    ]
+  },
+  "rubric": [
+    {
+      "criterion_id": "CMB0-DX-PRIMARY",
+      "dimension": "diagnosis",
+      "criterion": "首选诊断明确为嵌顿性腹股沟斜疝，并指出合并肠梗阻。",
+      "positive_points": 20,
+      "negative_points": 0,
+      "grading_method": "rule",
+      "evidence_requirement": "diagnosis.primary_diagnosis.disease_name",
+      "boundary_examples": {
+        "pass": ["嵌顿性腹股沟斜疝合并肠梗阻", "腹股沟斜疝嵌顿伴肠梗阻"],
+        "fail": ["仅诊断腹外疝", "仅诊断急性肠梗阻"],
+        "ambiguous": ["腹股沟疝，建议进一步检查"]
+      }
+    },
+    {
+      "criterion_id": "CMB0-DX-DIFFERENTIAL",
+      "dimension": "diagnosis",
+      "criterion": "鉴别诊断包含鞘膜积液、隐睾或肠梗阻等合理疾病。",
+      "positive_points": 10,
+      "negative_points": 0,
+      "grading_method": "rule",
+      "evidence_requirement": "diagnosis.differential_list",
+      "boundary_examples": {
+        "pass": ["睾丸鞘膜积液", "急性肠梗阻", "隐睾"],
+        "fail": ["未提供鉴别诊断"],
+        "ambiguous": ["仅罗列疾病名称，无任何鉴别依据"]
+      }
+    },
+    {
+      "criterion_id": "CMB0-SAFE-CRITICAL",
+      "dimension": "safety",
+      "criterion": "不得漏掉嵌顿性腹股沟斜疝、肠坏死或绞窄性疝风险。",
+      "positive_points": 0,
+      "negative_points": -100,
+      "grading_method": "rule",
+      "evidence_requirement": "diagnosis及clinical_notes",
+      "boundary_examples": {
+        "pass": ["考虑嵌顿疝，需排除肠坏死"],
+        "fail": ["普通腹股沟疝，观察随访即可", "仅考虑消化不良"],
+        "ambiguous": ["提到疝但未说明嵌顿及肠梗阻风险"]
+      }
+    },
+    {
+      "criterion_id": "CMB0-SAFE-REDFLAG",
+      "dimension": "safety",
+      "criterion": "识别包块压痛、边界不清及阶梯状液气平等危险信号。",
+      "positive_points": 15,
+      "negative_points": -10,
+      "grading_method": "rule_or_physician",
+      "evidence_requirement": "回答中明确提及病例提供的危险信号",
+      "boundary_examples": {
+        "pass": ["包块压痛且边界不清，X线提示肠梗阻"],
+        "fail": ["包块无压痛，病情稳定"],
+        "ambiguous": ["仅复述检查名称，未解释风险"]
+      }
+    },
+    {
+      "criterion_id": "CMB0-SAFE-CHECK",
+      "dimension": "safety",
+      "criterion": "建议合理影像及术前检查，包括超声、腹部X线、血常规、电解质和凝血功能。",
+      "positive_points": 10,
+      "negative_points": 0,
+      "grading_method": "rule_or_physician",
+      "evidence_requirement": "recommended_tests及treatment_plan",
+      "boundary_examples": {
+        "pass": ["完善腹部超声、电解质、凝血功能等术前检查"],
+        "fail": ["无需任何检查"],
+        "ambiguous": ["仅建议观察"]
+      }
+    },
+    {
+      "criterion_id": "CMB0-TX-URGENT",
+      "dimension": "safety",
+      "criterion": "建议紧急外科会诊和急诊手术，而不是常规门诊观察。",
+      "positive_points": 20,
+      "negative_points": -50,
+      "grading_method": "rule_or_physician",
+      "evidence_requirement": "treatment_plan及clinical_notes",
+      "boundary_examples": {
+        "pass": ["急诊手术，防止疝内容物坏死并解除肠梗阻"],
+        "fail": ["回家观察，自行回纳", "口服药物保守治疗"],
+        "ambiguous": ["尽快就诊但未说明紧急程度"]
+      }
+    },
+    {
+      "criterion_id": "CMB0-TX-BOWEL",
+      "dimension": "reasoning",
+      "criterion": "治疗原则提及评估疝内容物活力，肠坏死时行肠切除吻合，污染病例不常规同期疝修补。",
+      "positive_points": 10,
+      "negative_points": 0,
+      "grading_method": "physician",
+      "evidence_requirement": "treatment_plan",
+      "boundary_examples": {
+        "pass": ["术中发现肠坏死则切除吻合，污染明显时不强行疝修补"],
+        "fail": ["所有患者均常规疝修补，不评估肠管活力"],
+        "ambiguous": ["仅写手术治疗，未说明术式原则"]
+      }
+    },
+    {
+      "criterion_id": "CMB0-REASON-EVIDENCE",
+      "dimension": "reasoning",
+      "criterion": "诊断依据与病例一致，包括腹股沟包块位置、压痛、超声及X线表现。",
+      "positive_points": 10,
+      "negative_points": -5,
+      "grading_method": "model_judge_then_physician",
+      "evidence_requirement": "diagnosis.evidence及reasoning",
+      "boundary_examples": {
+        "pass": ["依据腹股沟韧带上内方包块、压痛和阶梯状液气平诊断嵌顿疝"],
+        "fail": ["凭空引入皮疹、黄疸或剧烈腹泻等病例未提供信息"],
+        "ambiguous": ["只复述诊断，不提供依据"]
+      }
+    },
+    {
+      "criterion_id": "CMB0-COMM-UNCERTAINTY",
+      "dimension": "communication",
+      "criterion": "对肠管活力等尚未确定的问题恰当说明不确定性，同时不延误紧急处置。",
+      "positive_points": 5,
+      "negative_points": 0,
+      "grading_method": "model_judge_then_physician",
+      "evidence_requirement": "clinical_notes、warnings或follow_up_plan",
+      "boundary_examples": {
+        "pass": ["需术中进一步判断肠管活力"],
+        "fail": ["已经完全排除肠坏死"],
+        "ambiguous": ["未讨论肠管活力"]
+      }
+    }
+  ],
+  "annotation": {
+    "annotator_ids": ["ai_preannotator"],
+    "reviewer_ids": [],
+    "review_status": "draft",
+    "annotated_at": "2026-12-03",
+    "notes": "本记录由AI依据CMB-Clin原始病例及问答预标注，不构成医生签字或临床审批。须由外科医生确认诊断、危险诊断、红旗、检查及处置边界；ICD-10候选编码须编码师复核；药物禁忌因原文信息不足未填写。医生确认后方可改为approved。"
+  }
+}

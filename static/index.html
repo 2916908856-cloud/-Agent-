@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>临床决策工作台 | 多 Agent 辅助决策系统</title>
+<script src="/static/vendor/vue.global.prod.js"></script>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --ink: #172033;
+    --ink-soft: #5b6b82;
+    --muted: #94a3b8;
+    --line: #e4eaf2;
+    --brand: #1f6feb;
+    --brand-deep: #174ea6;
+    --teal: #0f9f8f;
+    --amber: #d97706;
+    --red: #dc2626;
+    --green: #059669;
+    --violet: #7c3aed;
+    --shadow: 0 14px 40px rgba(15, 35, 70, 0.08);
+    --shadow-sm: 0 4px 14px rgba(15, 35, 70, 0.06);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [v-cloak] { display: none; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% -10%, rgba(31, 111, 235, 0.12), transparent 32%),
+      radial-gradient(circle at 92% 0%, rgba(15, 159, 143, 0.10), transparent 30%),
+      var(--bg);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .shell { max-width: 1320px; margin: 0 auto; padding: 28px 24px 44px; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 22px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--brand), var(--teal));
+    color: #fff; display: grid; place-items: center;
+    font-weight: 800; font-size: 16px; letter-spacing: .5px;
+    box-shadow: 0 8px 20px rgba(31, 111, 235, .25);
+  }
+  h1 { font-size: 21px; line-height: 1.3; letter-spacing: -.2px; }
+  .subtitle { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+  .top-meta { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: #eef4ff; color: var(--brand-deep);
+    font-size: 12px; font-weight: 600;
+  }
+  .chip.teal { background: #e9f8f5; color: #087f73; }
+  .chip.amber { background: #fff5e6; color: #a85f04; }
+
+  .workspace { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .7fr); gap: 18px; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 22px;
+  }
+  .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .panel-title h2 { font-size: 15px; font-weight: 700; }
+  .panel-title span { font-size: 12px; color: var(--muted); }
+
+  textarea {
+    width: 100%; min-height: 154px; padding: 16px 18px;
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surface-soft); color: var(--ink);
+    font: inherit; font-size: 14px; line-height: 1.75;
+    resize: vertical; transition: .2s ease;
+  }
+  textarea:focus {
+    outline: none; border-color: var(--brand); background: #fff;
+    box-shadow: 0 0 0 4px rgba(31, 111, 235, .10);
+  }
+
+  .actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  button {
+    border: none; border-radius: 11px; font: inherit; font-size: 13px;
+    font-weight: 650; cursor: pointer; transition: .18s ease;
+    padding: 11px 20px;
+    background: linear-gradient(135deg, var(--brand), #3b82f6);
+    color: #fff; box-shadow: 0 6px 16px rgba(31, 111, 235, .22);
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(31, 111, 235, .28); }
+  button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+  button.secondary {
+    background: #fff; color: var(--brand-deep); border: 1px solid #cbd8ea; box-shadow: none;
+  }
+  button.ghost {
+    background: transparent; color: var(--ink-soft); border: 1px solid var(--line); box-shadow: none;
+  }
+  .hint { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+  .status-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; }
+  .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .status-dot.loading { background: var(--amber); animation: pulse 1.4s infinite; }
+  .status-dot.error { background: var(--red); }
+  .status-dot.success { background: var(--green); }
+  .status-text.loading { color: var(--amber); }
+  .status-text.error { color: var(--red); }
+  .status-text.success { color: var(--green); }
+  .status-text.loading + .status-dot,
+  .status-text.success + .status-dot { animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .35; transform: scale(.8); } }
+
+  .side-list { display: grid; gap: 11px; }
+  .side-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 11px 13px; border-radius: 12px; background: var(--surface-soft);
+    border: 1px solid #eef2f7;
+  }
+  .side-icon {
+    width: 30px; height: 30px; flex: 0 0 auto; border-radius: 9px;
+    display: grid; place-items: center; font-size: 12px; font-weight: 800;
+    background: #e8f1ff; color: var(--brand-deep);
+  }
+  .side-icon.teal { background: #e5f7f3; color: #087f73; }
+  .side-icon.amber { background: #fff4e3; color: #a85f04; }
+  .side-item strong { display: block; font-size: 13px; }
+  .side-item small { display: block; color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
+
+  .pipeline {
+    margin: 20px 0 24px; padding: 18px 22px;
+    background: rgba(255,255,255,.86); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    overflow-x: auto;
+  }
+  .step { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .step-circle {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 12px; font-weight: 800;
+    background: #eef2f7; color: var(--muted); border: 2px solid transparent;
+    transition: .25s ease;
+  }
+  .step-label { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .step.active .step-circle { background: var(--brand); color: #fff; box-shadow: 0 0 0 5px rgba(31,111,235,.13); }
+  .step.active .step-label { color: var(--brand-deep); }
+  .step.done .step-circle { background: var(--green); color: #fff; }
+  .step.done .step-label { color: var(--green); }
+  .step.error .step-circle { background: var(--red); color: #fff; }
+  .connector { flex: 1 1 26px; min-width: 20px; height: 2px; background: var(--line); border-radius: 2px; }
+
+  .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 26px 2px 14px; }
+  .section-head h2 { font-size: 18px; letter-spacing: -.2px; }
+  .section-head p { font-size: 12px; color: var(--ink-soft); margin-top: 3px; }
+  .section-tag { font-size: 12px; color: var(--muted); }
+
+  .agent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .agent-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    padding: 20px; min-height: 230px; position: relative; overflow: hidden;
+    transition: .3s ease;
+  }
+  .agent-card::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--line);
+  }
+  .agent-card.pending { opacity: .68; }
+  .agent-card.running { border-color: #f6d8a8; box-shadow: 0 10px 30px rgba(217,119,6,.12); }
+  .agent-card.running::before { background: var(--amber); }
+  .agent-card.done::before { background: var(--green); }
+  .agent-card.error::before { background: var(--red); }
+  .agent-card.diagnosis { grid-column: 1 / -1; }
+
+  .agent-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .agent-num {
+    width: 34px; height: 34px; border-radius: 11px; flex: 0 0 auto;
+    display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    background: #eaf2ff; color: var(--brand-deep);
+  }
+  .agent-card.done .agent-num { background: #e7f7f1; color: var(--green); }
+  .agent-card.running .agent-num { background: #fff3e2; color: var(--amber); }
+  .agent-card.error .agent-num { background: #fdecec; color: var(--red); }
+  .agent-title { font-size: 15px; font-weight: 750; }
+  .agent-engine {
+    margin-left: auto; font-size: 11px; color: var(--ink-soft);
+    background: var(--surface-soft); border: 1px solid var(--line);
+    padding: 4px 9px; border-radius: 999px;
+  }
+
+  .empty-state { text-align: center; color: var(--muted); padding: 44px 10px; font-size: 13px; }
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%; margin: 0 auto 9px;
+    border: 2px solid #f2f4f7; border-top-color: var(--amber);
+    animation: spin .75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .row { display: flex; gap: 10px; margin-bottom: 9px; font-size: 13px; }
+  .label { color: var(--ink-soft); min-width: 76px; flex: 0 0 auto; font-size: 12px; }
+  .value { color: var(--ink); flex: 1; word-break: break-word; }
+  .value strong { font-size: 15px; }
+  ul { margin: 2px 0 8px 86px; padding-left: 16px; }
+  li { font-size: 12px; color: var(--ink-soft); margin-bottom: 3px; }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 9px;
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: #eef2f7; color: var(--ink-soft);
+  }
+  .badge.green { background: #e7f7f1; color: var(--green); }
+  .badge.red { background: #fdecec; color: var(--red); }
+  .badge.orange { background: #fff3e2; color: var(--amber); }
+  .badge.blue { background: #eaf2ff; color: var(--brand-deep); }
+  .badge.violet { background: #f3ecff; color: var(--violet); }
+  .badge.risk-low { background: #e7f7f1; color: var(--green); }
+  .badge.risk-moderate { background: #fff3e2; color: var(--amber); }
+  .badge.risk-high, .badge.risk-critical { background: #fdecec; color: var(--red); }
+
+  .diagnosis-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  .diagnosis-main {
+    padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #f6faff, #f8fbff);
+    border: 1px solid #e6eefb;
+  }
+  .diagnosis-name { font-size: 20px; font-weight: 800; letter-spacing: -.3px; margin-bottom: 8px; }
+  .diagnosis-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .context-box {
+    padding: 15px; border-radius: 14px; background: var(--surface-soft);
+    border: 1px solid var(--line);
+  }
+  .context-box h3 { font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .6px; }
+  .context-grid { display: grid; gap: 10px; }
+  .context-line { font-size: 12px; display: flex; gap: 8px; }
+  .context-line b { min-width: 74px; color: var(--ink-soft); font-weight: 600; }
+  .context-line span { color: var(--ink); }
+
+  .alert-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .alert-pill {
+    padding: 4px 9px; border-radius: 8px; font-size: 11px;
+    background: #fff5f5; color: #b91c1c; border: 1px solid #fed7d7;
+  }
+
+  .footer {
+    margin-top: 26px; padding: 14px 18px; border-radius: 14px;
+    background: #fff8ec; border: 1px solid #fde8c4;
+    color: #8a5a08; font-size: 12px;
+  }
+
+  @media (max-width: 980px) {
+    .workspace, .diagnosis-layout, .agent-grid { grid-template-columns: 1fr; }
+    .agent-card.diagnosis { grid-column: auto; }
+    .top-meta { display: none; }
+    .hint { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+  <div class="shell">
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">AI</div>
+        <div>
+          <h1>临床决策工作台</h1>
+          <p class="subtitle">多 Agent 协作 · 结构化诊断 · 确定性安全规则</p>
+        </div>
+      </div>
+      <div class="top-meta">
+        <span class="chip">LangGraph 五阶段</span>
+        <span class="chip teal">GraphRAG 检索</span>
+        <span class="chip amber">研究与演示用途</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="panel">
+        <div class="panel-title">
+          <h2>病例输入</h2>
+          <span>Ctrl + Enter 快速运行</span>
+        </div>
+        <textarea
+          v-model="patientInput"
+          placeholder="输入患者描述，例如：45岁男性，发热39.2℃持续3天，咳黄痰，右侧胸痛……"
+          @keydown.ctrl.enter="analyze"
+          @keydown.meta.enter="analyze"
+        ></textarea>
+        <div class="actions">
+          <button @click="analyze" :disabled="loading || patientInput.trim().length < 10">
+            {{ loading ? '分析中...' : '开始分析' }}
+          </button>
+          <button class="secondary" @click="fillSample" :disabled="loading">填入示例病例</button>
+          <button class="ghost" @click="clearInput" :disabled="loading || !patientInput">清空</button>
+          <span class="hint">建议包含年龄、性别、主诉、体征、用药与检查结果</span>
+        </div>
+        <div class="status-row">
+          <span class="status-dot" :class="statusClass"></span>
+          <span class="status-text" :class="statusClass">{{ statusText }}</span>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-title">
+          <h2>系统能力</h2>
+          <span>本次运行可见</span>
+        </div>
+        <div class="side-list">
+          <div class="side-item">
+            <div class="side-icon">接</div>
+            <div><strong>宽容输入，严格结构</strong><small>把自由文本整理为可计算的病例字段</small></div>
+          </div>
+          <div class="side-item">
+            <div class="side-icon teal">规</div>
+            <div><strong>危险信号先于模型</strong><small>低氧、低血压、意识异常等由代码识别</small></div>
+          </div>
+          <div class="side-item">
+            <div class="side-icon amber">溯</div>
+            <div><strong>诊断依据可追溯</strong><small>保留规则告警、检索候选和缺失信息</small></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pipeline">
+      <template v-for="(agent, i) in agents" :key="agent.key">
+        <div class="step" :class="agent.status">
+          <span class="step-circle">{{ agent.icon }}</span>
+          <span class="step-label">{{ agent.title }}</span>
+        </div>
+        <span v-if="i < agents.length - 1" class="connector"></span>
+      </template>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <h2>执行结果</h2>
+        <p>五个节点的输出与诊断上下文会在此集中展示</p>
+      </div>
+      <span class="section-tag">{{ hasResult ? '已完成一次分析' : '等待分析' }}</span>
+    </div>
+
+    <div class="agent-grid">
+
+      <!-- 接诊 -->
+      <article class="agent-card" :class="[agentStatus('intake'), { intake: true }]">
+        <div class="agent-head">
+          <span class="agent-num">1</span>
+          <span class="agent-title">接诊 · 结构化病例</span>
+          <span class="agent-engine">LLM</span>
+        </div>
+        <div v-if="agentStatus('intake') === 'pending'" class="empty-state">等待输入病例</div>
+        <div v-else-if="agentStatus('intake') === 'running'" class="empty-state">
+          <div class="spinner"></div>正在提取病例字段...
+        </div>
+        <template v-else-if="data.patient_info">
+          <div class="row"><span class="label">年龄 / 性别</span><span class="value">{{ data.patient_info.age }}岁 · {{ data.patient_info.gender }}</span></div>
+          <div class="row"><span class="label">主诉</span><span class="value">{{ data.patient_info.chief_complaint }}</span></div>
+          <div class="row"><span class="label">症状</span><span class="value">{{ symptomsText }}</span></div>
+          <div class="row"><span class="label">当前用药</span><span class="value">{{ medsText }}</span></div>
+          <div class="row"><span class="label">过敏史</span><span class="value">{{ allergiesText }}</span></div>
+        </template>
+      </article>
+
+      <!-- 诊断 -->
+      <article class="agent-card diagnosis" :class="agentStatus('diagnosis')">
+        <div class="agent-head">
+          <span class="agent-num">2</span>
+          <span class="agent-title">诊断 · 结构化鉴别诊断</span>
+          <span class="agent-engine">LLM + 规则 + GraphRAG</span>
+        </div>
+        <div v-if="agentStatus('diagnosis') === 'pending'" class="empty-state">等待接诊完成后开始诊断</div>
+        <div v-else-if="agentStatus('diagnosis') === 'running'" class="empty-state">
+          <div class="spinner"></div>正在合并规则信号与检索候选...
+        </div>
+        <template v-else-if="data.diagnosis">
+          <div class="diagnosis-layout">
+            <div class="diagnosis-main">
+              <div class="diagnosis-name">{{ primaryDiagnosis.disease_name || '未生成诊断' }}</div>
+              <div class="diagnosis-meta">
+                <span class="badge blue">置信度 {{ confidencePercent }}</span>
+                <span class="badge" :class="diagnosisRiskClass">风险 {{ riskLabel }}</span>
+                <span class="badge" :class="data.diagnosis.escalation_required ? 'red' : 'green'">
+                  {{ escalationText }}
+                </span>
+                <span class="badge violet">ICD-10 {{ primaryDiagnosis.icd10_hint || '待确认' }}</span>
+              </div>
+              <div class="row"><span class="label">鉴别诊断</span><span class="value">{{ differentialText }}</span></div>
+              <div class="row"><span class="label">建议检查</span><span class="value">{{ testsText }}</span></div>
+              <div class="row"><span class="label">临床印象</span><span class="value">{{ data.diagnosis.clinical_notes || '无' }}</span></div>
+              <div class="row"><span class="label">推理依据</span><span class="value">{{ primaryDiagnosis.reasoning || '无' }}</span></div>
+            </div>
+
+            <div class="context-box">
+              <h3>诊断上下文 / 安全信号</h3>
+              <div class="context-grid">
+                <div class="context-line"><b>危险信号</b><span>{{ redFlagsText }}</span></div>
+                <div class="context-line"><b>规则告警</b>
+                  <span class="alert-list">
+                    <span v-for="(alert, i) in ruleAlerts" :key="i" class="alert-pill">
+                      {{ alert.signal || alert.rule_id }}
+                    </span>
+                    <span v-if="!ruleAlerts.length">无</span>
+                  </span>
+                </div>
+                <div class="context-line"><b>检索候选</b><span>{{ retrievalText }}</span></div>
+                <div class="context-line"><b>缺失信息</b><span>{{ missingDataText }}</span></div>
+                <div class="context-line"><b>不确定性</b><span>{{ uncertaintyText }}</span></div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </article>
+
+      <!-- 治疗 -->
+      <article class="agent-card" :class="agentStatus('treatment')">
+        <div class="agent-head">
+          <span class="agent-num">3</span>
+          <span class="agent-title">治疗 · 用药与交互</span>
+          <span class="agent-engine">LLM + DDI</span>
+        </div>
+        <div v-if="agentStatus('treatment') === 'pending'" class="empty-state">等待诊断结果</div>
+        <div v-else-if="agentStatus('treatment') === 'running'" class="empty-state">
+          <div class="spinner"></div>正在检查药物交互...
+        </div>
+        <template v-else-if="data.treatment_plan">
+          <ul>
+            <li v-for="(m, i) in (data.treatment_plan.medications || [])" :key="i">
+              {{ m.drug_name || m.generic_name }} · {{ m.dosage }} · {{ m.route }} · {{ m.frequency }}
+            </li>
+            <li v-if="!(data.treatment_plan.medications || []).length">未生成具体用药方案</li>
+          </ul>
+          <div class="row"><span class="label">药物交互</span><span class="value"><span class="badge" :class="ddiClass">{{ ddiText }}</span></span></div>
+          <div class="row"><span class="label">安全警告</span><span class="value"><span class="badge" :class="warnClass">{{ warnText }}</span></span></div>
+          <div class="row"><span class="label">处置原则</span><span class="value">{{ treatmentNotes }}</span></div>
+        </template>
+      </article>
+
+      <!-- 编码 -->
+      <article class="agent-card" :class="agentStatus('coding')">
+        <div class="agent-head">
+          <span class="agent-num">4</span>
+          <span class="agent-title">编码 · ICD-10</span>
+          <span class="agent-engine">LLM + 术语规则</span>
+        </div>
+        <div v-if="agentStatus('coding') === 'pending'" class="empty-state">等待治疗方案</div>
+        <div v-else-if="agentStatus('coding') === 'running'" class="empty-state">
+          <div class="spinner"></div>正在匹配编码...
+        </div>
+        <template v-else-if="data.coding_result">
+          <div class="row"><span class="label">主要编码</span><span class="value"><strong>{{ data.coding_result.primary_icd10?.code }}</strong></span></div>
+          <div class="row"><span class="label">描述</span><span class="value">{{ data.coding_result.primary_icd10?.description }}</span></div>
+          <div class="row"><span class="label">分类</span><span class="value">{{ data.coding_result.primary_icd10?.category }}</span></div>
+          <div class="row"><span class="label">次要编码</span><span class="value">{{ secondaryCodesText }}</span></div>
+        </template>
+      </article>
+
+      <!-- 审计 -->
+      <article class="agent-card" :class="agentStatus('audit')">
+        <div class="agent-head">
+          <span class="agent-num">5</span>
+          <span class="agent-title">审计 · 合规与 PHI</span>
+          <span class="agent-engine">纯规则</span>
+        </div>
+        <div v-if="agentStatus('audit') === 'pending'" class="empty-state">等待编码结果</div>
+        <div v-else-if="agentStatus('audit') === 'running'" class="empty-state">
+          <div class="spinner"></div>正在执行合规检查...
+        </div>
+        <template v-else-if="data.audit_result">
+          <div class="row"><span class="label">HIPAA 合规</span><span class="value"><span class="badge" :class="data.audit_result.hipaa_compliant ? 'green' : 'red'">{{ data.audit_result.hipaa_compliant ? '是' : '否' }}</span></span></div>
+          <div class="row"><span class="label">总体风险</span><span class="value"><span class="badge" :class="auditRiskClass">{{ data.audit_result.overall_risk_level }}</span></span></div>
+          <div class="row"><span class="label">PHI 字段</span><span class="value"><span class="badge" :class="phiClass">{{ phiText }}</span></span></div>
+        </template>
+      </article>
+    </div>
+
+    <div class="footer">
+      本系统为临床决策支持研究与演示原型，输出不能替代医生诊断。涉及真实患者数据前需完成脱敏、访问控制与临床有效性验证。
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, computed } = Vue;
+
+createApp({
+  setup() {
+    const SAMPLE_CASE = "45岁男性，发热39.2℃持续3天，咳黄痰，右侧胸痛。既往2型糖尿病、高血压。当前用药：二甲双胍500mg每日两次、赖诺普利10mg每日一次。过敏史：青霉素（皮疹）。检查：白细胞15000/μL、CRP 85mg/L，胸片示右下肺浸润影。";
+
+    const patientInput = ref('');
+    const loading = ref(false);
+    const statusText = ref('等待输入病例');
+    const statusClass = ref('');
+    const data = ref({});
+
+    const agents = ref([
+      { key: 'intake',    num: 1, icon: '接', title: '接诊', status: 'pending' },
+      { key: 'diagnosis', num: 2, icon: '诊', title: '诊断', status: 'pending' },
+      { key: 'treatment', num: 3, icon: '治', title: '治疗', status: 'pending' },
+      { key: 'coding',    num: 4, icon: '码', title: '编码', status: 'pending' },
+      { key: 'audit',     num: 5, icon: '审', title: '审计', status: 'pending' },
+    ]);
+
+    const hasResult = computed(() => Object.keys(data.value).length > 0);
+    const agentStatus = (key) => (agents.value.find(a => a.key === key) || {}).status || 'pending';
+
+    const primaryDiagnosis = computed(() => data.value.diagnosis?.primary_diagnosis || {});
+    const diagnosisContext = computed(() => data.value.diagnosis_context || {});
+    const riskLabel = computed(() => {
+      const map = { low: '低', moderate: '中', high: '高', critical: '危重' };
+      return map[data.value.diagnosis?.risk_level] || data.value.diagnosis?.risk_level || '未评估';
+    });
+    const diagnosisRiskClass = computed(() => {
+      const map = { low: 'risk-low', moderate: 'risk-moderate', high: 'risk-high', critical: 'risk-critical' };
+      return map[data.value.diagnosis?.risk_level] || '';
+    });
+    const escalationText = computed(() => data.value.diagnosis?.escalation_required ? '需要升级处理' : '无需升级');
+    const confidencePercent = computed(() => {
+      const c = primaryDiagnosis.value.confidence || 0;
+      return (c * 100).toFixed(0) + '%';
+    });
+    const symptomsText = computed(() =>
+      (data.value.patient_info?.symptoms || []).map(s => s.name).join('、') || '无'
+    );
+    const medsText = computed(() =>
+      (data.value.patient_info?.current_medications || []).map(m => m.name).join('、') || '无'
+    );
+    const allergiesText = computed(() =>
+      (data.value.patient_info?.allergies || []).map(a => a.substance).join('、') || '无'
+    );
+    const differentialText = computed(() =>
+      (data.value.diagnosis?.differential_list || []).map(d => d.disease_name).join('、') || '无'
+    );
+    const testsText = computed(() =>
+      (data.value.diagnosis?.recommended_tests || []).join('、') || '无'
+    );
+    const retrievalCandidates = computed(() =>
+      data.value.diagnosis?.retrieval_candidates || diagnosisContext.value.retrieval_candidates || []
+    );
+    const retrievalText = computed(() =>
+      retrievalCandidates.value.slice(0, 5).map(c => {
+        const name = c.disease || c.disease_name || '';
+        const code = c.icd10_code ? ' / ' + c.icd10_code : '';
+        return name + code;
+      }).join('、') || '无'
+    );
+    const ruleAlerts = computed(() =>
+      data.value.diagnosis?.rule_safety_alerts || diagnosisContext.value.red_flag_signals || []
+    );
+    const redFlagsText = computed(() =>
+      (data.value.diagnosis?.red_flags || []).join('、') || '无'
+    );
+    const missingDataText = computed(() =>
+      (data.value.diagnosis?.missing_data || diagnosisContext.value.missing_data || []).join('、') || '无'
+    );
+    const uncertaintyText = computed(() =>
+      (data.value.diagnosis?.uncertainty || []).join('、') || '无'
+    );
+    const ddiText = computed(() => {
+      const n = (data.value.treatment_plan?.drug_interactions || []).length;
+      return n === 0 ? '无' : n + ' 条';
+    });
+    const ddiClass = computed(() =>
+      (data.value.treatment_plan?.drug_interactions || []).length === 0 ? 'green' : 'red'
+    );
+    const warnText = computed(() => {
+      const n = (data.value.treatment_plan?.warnings || []).length;
+      return n === 0 ? '无' : n + ' 条';
+    });
+    const warnClass = computed(() =>
+      (data.value.treatment_plan?.warnings || []).length === 0 ? 'green' : 'orange'
+    );
+    const treatmentNotes = computed(() =>
+      data.value.treatment_plan?.treatment_plan || data.value.treatment_plan?.clinical_notes || '无'
+    );
+    const secondaryCodesText = computed(() =>
+      (data.value.coding_result?.secondary_icd10_codes || [])
+        .map(c => c.code + '(' + c.description + ')').join('、') || '无'
+    );
+    const auditRiskClass = computed(() => {
+      const r = data.value.audit_result?.overall_risk_level;
+      if (r === '低') return 'green';
+      if (r === '中') return 'orange';
+      return r ? 'red' : '';
+    });
+    const phiText = computed(() => {
+      const phi = data.value.audit_result?.phi_fields_found || [];
+      return phi.length === 0 ? '无' : phi.join('、');
+    });
+    const phiClass = computed(() =>
+      (data.value.audit_result?.phi_fields_found || []).length === 0 ? 'green' : 'red'
+    );
+
+    function fillSample() {
+      patientInput.value = SAMPLE_CASE;
+      setStatus('已填入示例病例', '');
+    }
+    function clearInput() {
+      patientInput.value = '';
+      setStatus('等待输入病例', '');
+    }
+    function resetAgents() {
+      agents.value.forEach(a => { a.status = 'pending'; });
+      data.value = {};
+    }
+    function setStatus(text, cls) {
+      statusText.value = text;
+      statusClass.value = cls || '';
+    }
+
+    async function analyze() {
+      if (patientInput.value.trim().length < 10) {
+        setStatus('请输入至少 10 个字符', 'error');
+        return;
+      }
+      loading.value = true;
+      resetAgents();
+      setStatus('正在分析，约需 30~60 秒', 'loading');
+
+      let step = 0;
+      const timer = setInterval(() => {
+        if (step < agents.value.length) {
+          agents.value[step].status = 'running';
+          if (step > 0) agents.value[step - 1].status = 'done';
+          step++;
+        }
+      }, 500);
+
+      try {
+        const resp = await fetch('/api/v1/clinical/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            patient_description: patientInput.value.trim(),
+            thread_id: 'ui-' + Date.now(),
+          }),
+        });
+        const payload = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(payload.detail || ('请求失败：' + resp.status));
+
+        clearInterval(timer);
+        agents.value.forEach(a => { a.status = 'done'; });
+        data.value = payload;
+
+        if ((payload.errors || []).length > 0) {
+          setStatus('完成，但有 ' + payload.errors.length + ' 个错误', 'error');
+        } else {
+          setStatus('分析完成', 'success');
+        }
+      } catch (e) {
+        clearInterval(timer);
+        agents.value.forEach(a => { a.status = 'error'; });
+        setStatus('错误：' + e.message, 'error');
+      } finally {
+        clearInterval(timer);
+        loading.value = false;
+      }
+    }
+
+    return {
+      patientInput, loading, statusText, statusClass, data, agents, hasResult, agentStatus,
+      primaryDiagnosis, riskLabel, diagnosisRiskClass, escalationText, confidencePercent,
+      symptomsText, medsText, allergiesText, differentialText, testsText,
+      retrievalText, ruleAlerts, redFlagsText, missingDataText, uncertaintyText,
+      ddiText, ddiClass, warnText, warnClass, treatmentNotes,
+      secondaryCodesText, auditRiskClass, phiText, phiClass,
+      fillSample, clearInput, analyze,
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

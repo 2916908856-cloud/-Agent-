@@ -1,0 +1,32 @@
+# ===== 密钥与本地配置（绝不提交） =====
+.env
+.env.local
+.env.*.local
+
+# ===== Python 缓存与编译产物 =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ===== 测试与工具缓存 =====
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===== 运行时产物 / 日志 / 数据库 =====
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== 评测运行产物（含模型原始响应，可能含敏感信息） =====
+reports/
+
+# ===== IDE 与编辑器 =====
+.idea/
+.vscode/
+*.swp
